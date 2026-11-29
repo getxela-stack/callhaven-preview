@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Callhaven: missed calls answered on WhatsApp</title>
+<meta name="description" content="Callhaven replies on WhatsApp to the calls a trade business misses, in the caller&#39;s own language, and collects the job. Marbella, Costa del Sol.">
+<meta name="robots" content="noindex, nofollow">
+<!-- logo-icon:start (written by brand/make_logo.py) --><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22115%22%20fill%3D%22%230071E3%22%2F%3E%3Cpath%20d%3D%22M348.15%20173.03A124%20124%200%201%200%20348.15%20338.97%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%2260%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M236%20204H288A30%2030%200%200%201%20318%20234V258A30%2030%200%200%201%20288%20288H272L224%20316L240%20288H236A30%2030%200%200%201%20206%20258V234A30%2030%200%200%201%20236%20204Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%228%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"><!-- logo-icon:end -->
+<style>
+/* The Callhaven website. Layout idea: a plain page for a trade business. White, a light grey band, navy for the
+   big moments, one blue (the logo's). Square 4px corners. One font, Archivo, stored on the site itself.
+   The rules behind these choices: site/DESIGN.md. */
+@font-face{font-family:"Archivo";src:url("assets/fonts/archivo.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:swap}
+:root{
+  --bg:#FFFFFF;
+  --band:#F2F3F5;
+  --ink:#0E1116;
+  --ink2:#565D69;
+  --rule:#DFE2E7;
+  --blue:#0071E3;          /* the blue of the logo (brand/README.md) */
+  --blue-d:#005BB5;        /* the same blue, darker, for hover */
+  --navy:#0C1B33;
+  --red:#B93226;           /* dark enough to read on the chat's grey (4.99 to 1) */
+  --leaf:#DDEFD6;
+  --sans:"Archivo",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+[tabindex="-1"]:focus-visible{outline:0}   /* a part of the page that only the script focuses needs no ring */
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.hd{font-weight:800;font-stretch:112%;letter-spacing:-.01em;line-height:1.05;text-wrap:balance}
+html{scroll-padding-top:104px}   /* nothing that gets the focus, or that a link jumps to, hides under the sticky bar */
+.panel[hidden]{display:none}
+
+/* Top: a thin strip, then the bar with the three tabs, the logo and the demo button */
+.util{border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink2)}
+.util .wrap{display:flex;justify-content:flex-end;gap:22px;height:30px;align-items:center}
+.top{background:#fff;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--rule)}
+.top .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:66px}
+.navl,.navr{display:flex;align-items:center;gap:30px;font-size:14.5px;font-weight:700}
+.navr{justify-content:flex-end}
+.navl button,.navr a{font:inherit;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:none;height:66px;display:inline-flex;align-items:center;border-bottom:3px solid transparent;border-top:3px solid transparent}
+.navl button[aria-selected="true"]{border-bottom-color:var(--ink)}
+.navl button:hover,.navr a:hover{color:var(--blue)}
+.brand{display:inline-flex;align-items:center;text-decoration:none}
+.brand>svg{display:block;height:30px;width:auto}   /* the logo, read from brand/ when the page is built */
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 28px;border-radius:4px;background:var(--blue);color:#fff;font:700 15px var(--sans);text-decoration:none;border:0;cursor:pointer;transition:background-color .2s ease}
+.btn:hover{background:var(--blue-d)}
+.btn.dark{background:var(--ink)}
+.btn.dark:hover{background:#000}
+.btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.btn.ghost:hover{background:#fff;color:var(--ink)}
+.navr a.btn{height:40px;padding:0 20px;border:0;color:#fff;background:var(--blue)}
+.navr a.btn:hover{background:var(--blue-d);color:#fff}
+.tl{font:inherit;font-weight:700;color:var(--blue);background:none;border:0;padding:10px 0;margin:-10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}   /* the padding makes it easier to tap */
+
+/* Watch: the video sits blurred behind the headline until someone presses "Watch the video" */
+.hero{position:relative;height:min(72vh,680px);min-height:440px;background:var(--navy);overflow:hidden}
+.hero video{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;filter:blur(7px) saturate(.9)}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,18,36,.92) 0%,rgba(8,18,36,.8) 45%,rgba(8,18,36,.6) 100%)}
+.hero .copy{position:absolute;inset:0;display:flex;align-items:center}
+.hero .copy .wrap{width:100%}
+.hero h1{color:#fff;font-size:clamp(40px,5.4vw,68px);max-width:12ch}
+.hero .sub{color:#fff;font-weight:700;font-size:17px;margin-top:14px}
+.hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.hero :focus-visible{outline-color:#fff}   /* the blue ring cannot be seen on the video */
+.hero.playing video:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.hero.playing{height:auto;min-height:0;background:#000}
+.hero.playing video{position:static;filter:none;width:100%;display:block;height:auto;max-height:calc(100vh - 100px);aspect-ratio:16/9;object-fit:contain;margin:0 auto}
+.hero.playing .shade,.hero.playing .copy{display:none}
+.hero.still{background:linear-gradient(115deg,#081224 0%,var(--navy) 55%,#143462 100%)}   /* when content.py has no video */
+
+.band{background:var(--band)}
+.strip{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:28px;align-items:center;padding-top:34px;padding-bottom:34px}
+.strip b{display:block;font-size:22px;font-weight:800;font-stretch:112%;letter-spacing:-.01em}
+.strip span{color:var(--ink2);font-size:15px}
+.readcue{padding-top:22px;padding-bottom:60px;color:var(--ink2);font-size:15px}
+
+/* Read */
+section.blk{padding:72px 0}
+.blk h2{font-size:clamp(28px,3.2vw,40px)}
+.blk .lead{color:var(--ink2);font-size:19px;max-width:44em;margin-top:14px}
+.intro{padding-top:64px;padding-bottom:56px}
+.intro h1{font-size:clamp(34px,4.4vw,56px);max-width:18ch}
+.intro p{font-size:20px;color:var(--ink2);max-width:40em;margin-top:18px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:36px}
+.steps div{background:#fff;padding:28px 24px 30px}
+.steps .n{font-weight:800;font-stretch:112%;font-size:15px;color:var(--blue)}
+.steps h3{font-size:20px;font-weight:800;font-stretch:108%;line-height:1.2;margin:38px 0 8px}
+.steps p{color:var(--ink2);font-size:15.5px}
+
+/* The phone with the example chat */
+.fig{display:grid;grid-template-columns:auto 1fr;gap:64px;align-items:center}
+.phone{width:310px;border-radius:36px;background:#0B1220;padding:9px}
+.screen{border-radius:28px;background:#E9ECEF;overflow:hidden}
+.ch{padding:16px 16px 12px;background:#fff;border-bottom:1px solid var(--rule);font-size:13.5px}
+.ch b{display:block;font-size:15.5px}
+.ch span{color:var(--ink2)}
+/* The chat uses the device's own font, like WhatsApp does. Archivo has no Russian letters, so this keeps all five languages looking alike. */
+.chat{display:flex;flex-direction:column;gap:7px;padding:14px 12px;min-height:590px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}   /* tall enough for the longest language, and it grows if a device's font is wider */
+.bub{max-width:86%;padding:8px 12px;border-radius:14px;font-size:14.5px;line-height:1.35;opacity:0;transform:translateY(6px);transition:opacity .3s ease,transform .3s ease}
+.bub.on{opacity:1;transform:none}
+.bub.in{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.bub.out{align-self:flex-end;background:var(--leaf);border-bottom-right-radius:4px}
+.bub.note{align-self:center;color:var(--red);font-weight:700;font-size:13px;padding:2px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}   /* words only a screen reader gets: who is speaking */
+.bub small{display:block;margin-top:5px;font-size:11.5px;line-height:1.3;color:var(--ink2)}   /* the small print of the first message */
+.langs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.langs button{font:700 14.5px var(--sans);height:40px;padding:0 16px;border-radius:4px;border:0;box-shadow:inset 0 0 0 1px var(--rule);background:#fff;color:var(--ink);cursor:pointer}
+.langs button[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:none}
+
+/* Questions */
+.faq{max-width:820px;margin-top:28px;border-top:1px solid var(--rule)}
+details{border-bottom:1px solid var(--rule)}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:19px 0;font-weight:700;font-size:19px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";content:"+" / "";margin-left:auto;font-size:24px;font-weight:400;color:var(--ink2)}
+details[open] summary::after{content:"–";content:"–" / ""}   /* the second content keeps the sign out of the question's spoken name */
+details p{color:var(--ink2);padding:0 0 20px;max-width:40em}
+
+/* Book a demo */
+.about{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+.about p{font-size:19px;max-width:30em}
+.about p+p{margin-top:14px}
+.about h2+p{margin-top:16px}
+.about .aside{font-size:15px;color:var(--ink2)}
+.people{border-top:2px solid var(--ink)}
+.people div{padding:18px 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap}
+.people b{font-weight:800;font-stretch:112%;font-size:22px}
+.people span{color:var(--ink2);font-size:15px}
+.people a{font-weight:700;color:var(--blue)}
+.people .todo{font-size:13px;color:var(--ink2);border:1px dashed #9AA1AC;padding:3px 10px}
+
+/* Pricing: the calculator */
+.calc{display:grid;grid-template-columns:1.2fr .8fr;gap:0;margin-top:32px;background:#fff;border:1px solid var(--rule)}
+.ctl{padding:34px 36px}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-weight:700;font-size:16px;margin-top:26px}
+.ctl .row:first-child{margin-top:0}
+.ctl output{white-space:nowrap;font-weight:800;font-stretch:112%;font-size:22px;color:var(--blue);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:8px 0 0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--blue) var(--f,50%),#858C97 var(--f,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#858C97}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--blue);margin-top:-10px;box-shadow:0 2px 6px rgba(12,27,51,.25)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--blue);box-shadow:0 2px 6px rgba(12,27,51,.25)}
+.res{background:var(--navy);color:#fff;padding:34px 36px;display:flex;flex-direction:column;justify-content:center}
+.res .small{font-size:14px;color:#B8C2D6}
+.res>b{font-weight:800;font-stretch:112%;font-size:clamp(44px,5vw,64px);line-height:1.05;letter-spacing:-.02em;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.res .vs{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:1px solid rgba(255,255,255,.2);margin-top:24px;padding-top:18px;font-size:15px}
+.res .vs b{font-weight:800;font-stretch:112%;font-size:19px}
+.res .btn{margin-top:24px;align-self:flex-start}
+
+/* Pricing: the two plans */
+table{width:100%;border-collapse:collapse;font-size:16.5px;margin-top:32px;background:#fff}
+th,td{text-align:left;padding:15px 20px;border-bottom:1px solid var(--rule);vertical-align:middle}
+thead th{font-weight:800;font-stretch:112%;font-size:18px;background:var(--ink);color:#fff}
+thead td{background:#fff}
+tbody th{font-weight:400}
+td.pl{font-weight:800;font-stretch:112%;font-size:30px;letter-spacing:-.01em}
+td.pl small{font-weight:400;font-stretch:100%;font-size:14px;color:var(--ink2)}
+.yes{font-weight:700;color:var(--blue)}
+.no{color:#6B7280}
+.soon{font-weight:700;color:var(--ink)}
+.fine{font-size:15px;color:var(--ink2);margin-top:16px;max-width:52em}
+
+/* Privacy policy and legal notice */
+.intro .draft{margin-top:0;display:inline-block;background:#FFF4D6;border:1px solid #E5C76B;color:#5C4500;font-size:14px;font-weight:700;padding:8px 12px;margin-bottom:22px}
+.legal h2{font-size:21px;font-weight:800;font-stretch:108%;margin:34px 0 8px}
+.legal h2:first-child{margin-top:0}
+.legal p,.legal li{max-width:46em;color:#2A303A}
+.legal p+p{margin-top:12px}
+.legal ul{margin:10px 0;padding-left:22px}
+.legal li{margin:4px 0}
+
+footer{background:var(--navy);color:#C5CCD9;font-size:14px;padding:34px 0 40px}
+footer .wrap{display:flex;justify-content:space-between;gap:14px 28px;flex-wrap:wrap;align-items:center}
+footer .brand>svg{height:26px}
+footer nav{display:flex;gap:20px}
+footer nav a{color:#fff;font-weight:700;text-decoration:none;padding:6px 0;margin:-6px 0}
+footer nav a:hover{text-decoration:underline}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bub,.btn{transition:none}}
+@media (max-width:900px){
+  .util{display:none}
+  .top .wrap{grid-template-columns:auto 1fr;height:auto;row-gap:0;padding-top:10px}
+  .brand{grid-column:1;grid-row:1}
+  .brand>svg{height:26px}
+  .navr{grid-column:2;grid-row:1}
+  .navl{grid-column:1/-1;grid-row:2}
+  .navl button{height:44px}
+  .navr a:not(.btn){display:none}
+  .navr a.btn{height:38px}
+  .hero{min-height:480px}
+  .strip{grid-template-columns:1fr;gap:16px}
+  .steps{grid-template-columns:1fr}
+  .steps h3{margin-top:14px}
+  .fig,.about{grid-template-columns:1fr;gap:32px}
+  .fig>div:last-child{order:-1}   /* on a phone the language buttons sit above the chat they change */
+  section.blk{padding:52px 0}
+  th,td{padding:12px 10px}
+  table{font-size:15px}
+  td.pl{font-size:23px}
+  td.pl small{display:block;margin-top:2px}
+  .wrap{padding-left:20px;padding-right:20px}
+  .intro{padding-top:40px;padding-bottom:36px}
+  .readcue{padding-bottom:44px}
+  .phone{width:min(310px,100%)}
+  .calc{grid-template-columns:1fr}
+  .ctl,.res{padding:26px 22px}
+}
+/* Windows "high contrast": the chosen tab and language, the slider tracks and both logos stay visible */
+@media (forced-colors:active){
+  .navl button,.navr a{border-color:Canvas}
+  .navl button[aria-selected="true"]{border-bottom-color:Highlight}
+  .brand{forced-color-adjust:none;padding:4px 8px;border-radius:4px}
+  .top .brand{background:#fff}
+  footer .brand{background:var(--navy)}
+  .langs button{border:1px solid ButtonText}
+  .langs button[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+  input[type=range]::-webkit-slider-runnable-track{border:1px solid CanvasText}
+  input[type=range]::-moz-range-track{border:1px solid CanvasText}
+}
+@media (max-width:380px){
+  th,td{padding:12px 6px}   /* the plans table fits a 320px screen */
+  thead th{font-size:15px}
+}
+</style>
+<noscript><style>.panel[hidden]{display:block}.navl{visibility:hidden}.hero video,.acts button,.readcue,.aside,.langs,.ctl input,#pricing .lead,.fig .lead{display:none}@media (max-width:900px){.navl{display:none}.top .wrap{padding-bottom:10px}}</style></noscript>   <!-- without scripts: every part shows, one under the other, and the buttons that need scripts are gone -->
+</head>
+<body>
+<div role="note" style="position:sticky;top:0;z-index:9999;background:#1D1D1F;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:8px 14px;text-align:center">Preview. This page is not live yet, and the service is still being built.</div>
+<div class="util"><div class="wrap"><span>Marbella · Costa del Sol</span><span>We speak English · <span lang="ru">Русский</span> · <span lang="da">Dansk</span></span></div></div>
+<header class="top"><div class="wrap">
+  <div class="navl" role="tablist" aria-label="How do you want to see this?">
+    <button role="tab" id="t-watch" aria-controls="watch" aria-selected="true" data-go="watch">Watch</button>
+    <button role="tab" id="t-read" aria-controls="read" aria-selected="false" tabindex="-1" data-go="read">Read</button>
+    <button role="tab" id="t-pricing" aria-controls="pricing" aria-selected="false" tabindex="-1" data-go="pricing">Pricing</button>
+  </div>
+  <a class="brand" href="#watch" data-go="watch" aria-label="Callhaven, back to the start"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420.7 96" aria-hidden="true" focusable="false"><svg x="0" y="0" width="96.0" height="96" viewBox="94 94 324 324"><path d="M348.15 173.03A124 124 0 1 0 348.15 338.97" fill="none" stroke="#0071E3" stroke-width="60" stroke-linecap="round"/><path d="M236 204H288A30 30 0 0 1 318 234V258A30 30 0 0 1 288 288H272L224 316L240 288H236A30 30 0 0 1 206 258V234A30 30 0 0 1 236 204Z" fill="#1D1D1F" stroke="#1D1D1F" stroke-width="8" stroke-linejoin="round"/></svg><path transform="translate(119.0 70.8)" d="M23.72832 0.9504Q16.88544 0.9504 12.00672 -2.04336Q7.128 -5.03712 4.5144 -10.39104Q1.9008 -15.74496 1.9008 -22.8096Q1.9008 -29.87424 4.5144 -35.22816Q7.128 -40.58208 12.00672 -43.57584Q16.88544 -46.5696 23.72832 -46.5696Q31.61664 -46.5696 36.87552 -42.62544Q42.1344 -38.68128 44.25696 -31.9968L36.55872 -29.87424Q35.22816 -34.34112 32.02848 -36.85968Q28.8288 -39.37824 23.72832 -39.37824Q19.13472 -39.37824 16.0776 -37.31904Q13.02048 -35.25984 11.484 -31.537439999999997Q9.94752 -27.81504 9.91584 -22.8096Q9.91584 -17.80416 11.45232 -14.08176Q12.9888 -10.35936 16.06176 -8.30016Q19.13472 -6.24096 23.72832 -6.24096Q28.8288 -6.24096 32.02848 -8.775360000000001Q35.22816 -11.30976 36.55872 -15.74496L44.25696 -13.6224Q42.1344 -6.93792 36.87552 -2.99376Q31.61664 0.9504 23.72832 0.9504Z M60.0336 0.9504Q56.32704 0.9504 53.76096 -0.45935999999999994Q51.19488 -1.86912 49.88016 -4.21344Q48.565439999999995 -6.55776 48.565439999999995 -9.37728Q48.565439999999995 -11.84832 49.38911999999999 -13.82832Q50.212799999999994 -15.80832 51.923519999999996 -17.24976Q53.63424 -18.6912 56.35872 -19.60992Q58.417919999999995 -20.275199999999998 61.189919999999994 -20.81376Q63.96191999999999 -21.35232 67.20912 -21.81168Q70.45632 -22.27104 74.00448 -22.8096L71.28 -21.25728Q71.31168 -24.80544 69.696 -26.484479999999998Q68.08032 -28.16352 64.24704 -28.16352Q61.9344 -28.16352 59.780159999999995 -27.086399999999998Q57.625919999999994 -26.00928 56.770559999999996 -23.37984L49.800959999999996 -25.56576Q51.06816 -29.90592 54.63216 -32.53536Q58.19616 -35.1648 64.24704 -35.1648Q68.80896 -35.1648 72.27792 -33.67584Q75.74688 -32.18688 77.42591999999999 -28.79712Q78.34464 -26.99136 78.53472 -25.1064Q78.72479999999999 -23.22144 78.72479999999999 -21.00384V0.0H72.04032V-7.41312L73.14912 -6.20928Q70.83648 -2.50272 67.74768 -0.77616Q64.65888 0.9504 60.0336 0.9504ZM61.55423999999999 -5.13216Q64.152 -5.13216 65.98944 -6.050879999999999Q67.82687999999999 -6.9696 68.91984 -8.30016Q70.0128 -9.63072 70.39296 -10.80288Q70.99488 -12.260159999999999 71.07408 -14.14512Q71.15328 -16.03008 71.15328 -17.20224L73.4976 -16.50528Q70.04448 -15.96672 67.57343999999999 -15.55488Q65.10239999999999 -15.14304 63.32831999999999 -14.77872Q61.55423999999999 -14.4144 60.19199999999999 -13.97088Q58.861439999999995 -13.49568 57.942719999999994 -12.862079999999999Q57.024 -12.22848 56.53296 -11.4048Q56.04192 -10.58112 56.04192 -9.47232Q56.04192 -8.205119999999999 56.67551999999999 -7.23888Q57.30911999999999 -6.27264 58.5288 -5.7024Q59.74848 -5.13216 61.55423999999999 -5.13216Z M86.83487999999998 0.0V-46.5696H94.46976V0.0Z M103.84703999999998 0.0V-46.5696H111.48191999999999V0.0Z M143.89055999999997 0.0V-16.4736Q143.89055999999997 -18.08928 143.66879999999998 -20.053440000000002Q143.44704 -22.0176 142.63919999999996 -23.839199999999998Q141.83135999999996 -25.6608 140.23152 -26.83296Q138.63168 -28.00512 135.9072 -28.00512Q134.44991999999996 -28.00512 133.02432 -27.52992Q131.59872 -27.05472 130.44239999999996 -25.898400000000002Q129.28607999999997 -24.74208 128.58911999999998 -22.730400000000003Q127.89215999999998 -20.71872 127.89215999999998 -17.5824L123.36191999999997 -19.51488Q123.36191999999997 -23.88672 125.05679999999998 -27.43488Q126.75167999999998 -30.98304 130.04639999999998 -33.08976Q133.34112 -35.19648 138.15648 -35.19648Q141.95807999999997 -35.19648 144.42911999999995 -33.929280000000006Q146.90015999999997 -32.66208 148.35743999999997 -30.697920000000003Q149.81471999999997 -28.73376 150.51167999999996 -26.51616Q151.20863999999997 -24.29856 151.41456 -22.318559999999998Q151.62048 -20.33856 151.62048 -19.10304V0.0ZM120.16223999999998 0.0V-45.6192H126.97343999999998V-21.60576H127.89215999999998V0.0Z M168.66431999999998 0.9504Q164.95775999999998 0.9504 162.39167999999998 -0.45935999999999994Q159.82559999999998 -1.86912 158.51088 -4.21344Q157.19616 -6.55776 157.19616 -9.37728Q157.19616 -11.84832 158.01984 -13.82832Q158.84351999999998 -15.80832 160.55424 -17.24976Q162.26495999999997 -18.6912 164.98943999999997 -19.60992Q167.04863999999998 -20.275199999999998 169.82063999999997 -20.81376Q172.59264 -21.35232 175.83983999999998 -21.81168Q179.08704 -22.27104 182.6352 -22.8096L179.91072 -21.25728Q179.9424 -24.80544 178.32672 -26.484479999999998Q176.71104 -28.16352 172.87776 -28.16352Q170.56511999999998 -28.16352 168.41087999999996 -27.086399999999998Q166.25663999999998 -26.00928 165.40127999999999 -23.37984L158.43168 -25.56576Q159.69887999999997 -29.90592 163.26288 -32.53536Q166.82688 -35.1648 172.87776 -35.1648Q177.43967999999998 -35.1648 180.90864 -33.67584Q184.37759999999997 -32.18688 186.05664 -28.79712Q186.97536 -26.99136 187.16544 -25.1064Q187.35551999999998 -23.22144 187.35551999999998 -21.00384V0.0H180.67103999999998V-7.41312L181.77983999999998 -6.20928Q179.4672 -2.50272 176.3784 -0.77616Q173.28959999999998 0.9504 168.66431999999998 0.9504ZM170.18496 -5.13216Q172.78271999999998 -5.13216 174.62016 -6.050879999999999Q176.45759999999999 -6.9696 177.55056 -8.30016Q178.64352 -9.63072 179.02367999999998 -10.80288Q179.6256 -12.260159999999999 179.70479999999998 -14.14512Q179.784 -16.03008 179.784 -17.20224L182.12831999999997 -16.50528Q178.6752 -15.96672 176.20416 -15.55488Q173.73311999999999 -15.14304 171.95904 -14.77872Q170.18496 -14.4144 168.82271999999998 -13.97088Q167.49215999999998 -13.49568 166.57344 -12.862079999999999Q165.65472 -12.22848 165.16368 -11.4048Q164.67264 -10.58112 164.67264 -9.47232Q164.67264 -8.205119999999999 165.30624 -7.23888Q165.93983999999998 -6.27264 167.15952 -5.7024Q168.3792 -5.13216 170.18496 -5.13216Z M204.08255999999997 0.0 191.664 -34.2144H199.29888L207.91583999999997 -9.40896L216.50112 -34.2144H224.16768L211.74911999999998 0.0Z M244.66464 0.9504Q239.46911999999998 0.9504 235.5408 -1.29888Q231.61247999999998 -3.54816 229.41071999999997 -7.53984Q227.20896 -11.53152 227.20896 -16.72704Q227.20896 -22.3344 229.3632 -26.46864Q231.51744 -30.60288 235.35072 -32.88384Q239.184 -35.1648 244.22111999999998 -35.1648Q249.54335999999998 -35.1648 253.26576 -32.67792Q256.98816 -30.19104 258.79391999999996 -25.660800000000002Q260.59968 -21.13056 260.15616 -14.98464H252.58463999999998V-17.77248Q252.55295999999998 -23.34816 250.62048 -25.91424Q248.688 -28.48032 244.53791999999999 -28.48032Q239.84928 -28.48032 237.56831999999997 -25.5816Q235.28735999999998 -22.68288 235.28735999999998 -17.1072Q235.28735999999998 -11.91168 237.56831999999997 -9.06048Q239.84928 -6.20928 244.22111999999998 -6.20928Q247.04064 -6.20928 249.084 -7.46064Q251.12735999999998 -8.712 252.23615999999998 -11.088L259.77599999999995 -8.80704Q257.81183999999996 -4.18176 253.70927999999998 -1.6156799999999998Q249.60672 0.9504 244.66464 0.9504ZM232.87967999999998 -14.98464V-20.7504H256.41792V-14.98464Z M290.15712 0.0V-16.4736Q290.15712 -18.08928 289.93536 -20.053440000000002Q289.7136 -22.0176 288.90576 -23.839199999999998Q288.09792 -25.6608 286.49807999999996 -26.83296Q284.89824 -28.00512 282.17376 -28.00512Q280.71648 -28.00512 279.29088 -27.52992Q277.86528 -27.05472 276.70896 -25.898400000000002Q275.55264 -24.74208 274.85568 -22.730400000000003Q274.15872 -20.71872 274.15872 -17.5824L269.62848 -19.51488Q269.62848 -23.88672 271.32336 -27.43488Q273.01824 -30.98304 276.31296 -33.08976Q279.60768 -35.19648 284.42304 -35.19648Q288.22464 -35.19648 290.69568000000004 -33.929280000000006Q293.16672 -32.66208 294.624 -30.697920000000003Q296.08128 -28.73376 296.77824 -26.51616Q297.4752 -24.29856 297.68111999999996 -22.318559999999998Q297.88704 -20.33856 297.88704 -19.10304V0.0ZM266.4288 0.0V-34.2144H273.24V-23.6016H274.15872V0.0Z" fill="#1D1D1F"/></svg></a>
+  <div class="navr"><a href="#faq" data-go="read" data-then="faq">Questions</a><a class="btn" href="#contact" data-go="read" data-then="contact">Book a demo</a></div>
+</div></header>
+
+<main>
+<section class="panel" id="watch" role="tabpanel" aria-labelledby="t-watch">
+  <div class="hero" id="hero">
+    <video id="film" muted loop playsinline preload="metadata" aria-label="Callhaven video, 48 seconds"><source src="assets/promo.mp4" type="video/mp4"></video>
+    <div class="shade"></div>
+    <div class="copy"><div class="wrap">
+      <h1 class="hd">Missed a call? It&#39;s handled.</h1>
+      <p class="sub">WhatsApp replies for trades on the Costa del Sol</p>
+      <div class="acts"><button class="btn" id="playbtn" type="button">Watch the video</button><a class="btn ghost" href="#contact" data-go="read" data-then="contact">Book a demo</a>
+      </div>
+    </div></div>
+  </div>
+  <div class="band"><div class="wrap strip">
+    <div><b>€79 a month</b><span>Essential plan, plus IVA</span></div>
+    <div><b>First month free</b><span>Cancel any time</span></div>
+    <div><b>Set up in person</b><span>Estepona to Málaga</span></div>
+    <a class="btn dark" href="#pricing" data-go="pricing">See pricing</a>
+  </div></div>
+  <div class="wrap readcue">The video runs 48 seconds, with sound. Rather read it? <button class="tl" type="button" data-go="read">Read instead</button></div>
+</section>
+
+<section class="panel" id="read" role="tabpanel" aria-labelledby="t-read" hidden>
+  <div class="wrap intro">
+    <h1 class="hd">Miss the call and the job can go to someone else.</h1>
+    <p>You&#39;re up a ladder, under a sink or with a customer, and the phone rings. Many callers won&#39;t leave a voicemail. Some ring the next name on the list. Callhaven replies for you on WhatsApp within seconds, in the caller&#39;s own language, and collects the job for you.</p>
+  </div>
+
+  <section class="blk band" id="how"><div class="wrap">
+    <h2 class="hd">How it works</h2>
+    <div class="steps">
+      <div><span class="n">01</span><h3>You miss a call</h3><p>Your phone forwards it to us after a few rings. You keep your own number.</p></div>
+      <div><span class="n">02</span><h3>The caller presses 1</h3><p>A short message offers a WhatsApp reply. Nobody gets a message they didn&#39;t ask for.</p></div>
+      <div><span class="n">03</span><h3>We ask what you would</h3><p>Name, what&#39;s wrong, where and when. It answers from the facts you&#39;ve approved. Anything else is flagged for you.</p></div>
+      <div><span class="n">04</span><h3>You get the job</h3><p>Name, problem, place and time in one summary, ready to quote. You can take over any chat yourself.</p></div>
+    </div>
+  </div></section>
+
+  <section class="blk"><div class="wrap fig">
+    <div class="phone" role="region" aria-label="Example conversation after a missed call"><div class="screen">
+      <div class="ch"><b>Costa Fontaneros</b><span>Example chat</span></div>
+      <div class="chat" id="chat" lang="en">
+        <div class="bub note on">Missed call, 10:42</div>
+        <div class="bub out on"><span class="sr" lang="en">Assistant: </span>Hi! Sorry we missed your call to Costa Fontaneros. How can we help? You can reply in any language.<small>Automatic assistant · reply STOP to stop messages</small></div>
+        <div class="bub in on"><span class="sr" lang="en">Customer: </span>A pipe is leaking under my kitchen sink, just a drip. I&#39;m in Nueva Andalucía.</div>
+        <div class="bub out on"><span class="sr" lang="en">Assistant: </span>Sorry to hear that. I can pass this to Mike. What&#39;s your name?</div>
+        <div class="bub in on"><span class="sr" lang="en">Customer: </span>James. Today after 2 if possible.</div>
+        <div class="bub out on"><span class="sr" lang="en">Assistant: </span>Thanks James. I&#39;ve got all the details and will pass them to Mike. He&#39;ll contact you shortly to confirm.</div>
+      </div>
+    </div></div>
+    <div>
+      <h2 class="hd">They write in their language. You get the job in English or Spanish.</h2>
+      <p class="lead">Your customers on this coast don&#39;t all share a first language. Pick one to see the same conversation the way your customer would.</p>
+      <div class="langs" role="group" aria-label="Customer's language">
+        <button type="button" data-l="en" lang="en" aria-pressed="true">English</button>
+        <button type="button" data-l="es" lang="es" aria-pressed="false">Español</button>
+        <button type="button" data-l="de" lang="de" aria-pressed="false">Deutsch</button>
+        <button type="button" data-l="da" lang="da" aria-pressed="false">Dansk</button>
+        <button type="button" data-l="ru" lang="ru" aria-pressed="false">Русский</button>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="blk band" id="faq"><div class="wrap">
+    <h2 class="hd">Questions</h2>
+    <div class="faq">
+      <details><summary>Do I need a new number?</summary><p>No. Your customers keep calling the number you have now. We switch on forwarding for the calls you don&#39;t answer. Some phone companies charge for forwarded calls, and we check yours with you when we set it up.</p></details>
+      <details><summary>What if it says something wrong?</summary><p>It answers from the facts you&#39;ve approved, and it is built not to promise a time or make up a price. Anything else is flagged for you. During your first month we read every chat ourselves.</p></details>
+      <details><summary>Can I answer a chat myself?</summary><p>Yes. Open the chat in your dashboard and press &#34;Take over&#34;. Press &#34;Hand back to AI&#34; when you&#39;re done. WhatsApp lets you write for 24 hours after the customer&#39;s last message.</p></details>
+      <details><summary>Is it allowed to message people on WhatsApp?</summary><p>WhatsApp only lets a business message people who asked for it. Pressing 1 is how the caller asks, and replying STOP ends it.</p></details>
+    </div>
+  </div></section>
+
+  <section class="blk" id="contact"><div class="wrap about">
+    <div>
+      <h2 class="hd">Book a demo</h2>
+      <p>We&#39;re two people in Marbella, and one of us comes to see you.</p>
+      <p>We&#39;ll show you how it works, and the first month costs nothing.</p>
+      <p class="aside">Prefer to see it first? <button class="tl" type="button" data-go="watch" data-play>Watch the video</button></p>
+    </div>
+    <div class="people">
+      <div><b>Alex</b><span>English, <span lang="ru">Русский</span>, <span lang="da">Dansk</span></span><span class="todo">WhatsApp number</span></div>
+      <div><b>Ed</b><span>English</span><span class="todo">WhatsApp number</span></div>
+    </div>
+  </div></section>
+</section>
+
+<section class="panel" id="pricing" role="tabpanel" aria-labelledby="t-pricing" hidden>
+  <div class="wrap intro">
+    <h1 class="hd">Pricing</h1>
+    <p>Two plans. Your first month is free, and there&#39;s no minimum term: tell us and it stops.</p>
+  </div>
+  <section class="blk band" style="padding-top:56px"><div class="wrap">
+    <h2 class="hd">What are missed calls costing you?</h2>
+    <p class="lead">Drag the sliders to match your business.</p>
+    <div class="calc">
+      <div class="ctl">
+        <div class="row"><label for="s-calls">Calls you miss in a week</label><output id="o-calls" for="s-calls" aria-live="off">8</output></div>
+        <input type="range" id="s-calls" min="1" max="40" step="1" value="8" style="--f:17.95%">
+        <div class="row"><label for="s-job">What an average job is worth</label><output id="o-job" for="s-job" aria-live="off">€150</output></div>
+        <input type="range" id="s-job" min="50" max="1500" step="50" value="150" aria-valuetext="€150" style="--f:6.9%">
+        <div class="row"><label for="s-rate">Callers who would have booked</label><output id="o-rate" for="s-rate" aria-live="off">1 in 4</output></div>
+        <input type="range" id="s-rate" min="1" max="5" step="1" value="3" aria-valuetext="1 in 4" style="--f:50.0%">
+      </div>
+      <div class="res" aria-live="polite">
+        <span class="small">Work that may be going elsewhere</span>
+        <b id="o-total">€1,300</b>
+        <span class="small">a month, with these numbers</span>
+        <div class="vs"><span>Callhaven Essential</span><b>€79 a month</b></div>
+        <a class="btn" href="#contact" data-go="read" data-then="contact">Book a demo</a>
+      </div>
+    </div>
+    <p class="fine">This is an estimate from the numbers you set, not a promise. Callhaven can&#39;t win back every caller.</p>
+  </div></section>
+  <section class="blk"><div class="wrap">
+    <h2 class="hd">The two plans</h2>
+    <table>
+      <thead><tr><td></td><th scope="col">Essential</th><th scope="col">Complete</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Per month</th><td class="pl">€79 <small>+ IVA</small></td><td class="pl">€149 <small>+ IVA</small></td></tr>
+        <tr><th scope="row">Missed calls answered on WhatsApp</th><td class="yes">Included</td><td class="yes">Included</td></tr>
+        <tr><th scope="row">Replies in the customer&#39;s language</th><td class="yes">Included</td><td class="yes">Included</td></tr>
+        <tr><th scope="row">Each job collected for you, ready to quote</th><td class="yes">Included</td><td class="yes">Included</td></tr>
+        <tr><th scope="row">Jobs booked into your calendar</th><td class="no">Not included</td><td class="soon">Planned</td></tr>
+        <tr><th scope="row">Reminders so customers turn up</th><td class="no">Not included</td><td class="soon">Planned</td></tr>
+        <tr><th scope="row">A monthly report on every lead</th><td class="no">Not included</td><td class="soon">Planned</td></tr>
+      </tbody>
+    </table>
+    <p class="fine">Prices exclude IVA. We set everything up with you, in person.</p>
+    <p class="fine">Calendar booking, reminders and the monthly report are planned. They are not built yet.</p>
+  </div></section>
+</section>
+
+<section class="panel" id="legal" hidden>
+  <div class="wrap intro" id="privacy">
+    <p class="draft">Draft. Not yet reviewed by a lawyer. It describes the service as it will work at launch. Details in [square brackets] still need filling in.</p>
+    <h1 class="hd">Privacy policy</h1>
+    <p>Last updated: [date]. This page explains what personal information Callhaven handles, why, and what your rights are.</p>
+  </div>
+  <section class="blk band" style="padding-top:48px"><div class="wrap legal">
+    <h2>Who we are</h2>
+    <p>Callhaven is run by [legal name of the person or company], tax number [NIF/CIF], [registered address], Spain. You can reach us at callhaven.es@outlook.com.</p>
+    <h2>If you only visit this website</h2>
+    <p>This website does not use cookies, analytics or tracking, and it has no forms. Its font and video are stored on the site itself, so your browser does not contact Google or any other third party to show the page. Our hosting provider, [hosting provider], keeps standard server logs (such as IP address and time of visit) for security, for up to [number] days.</p>
+    <h2>If you call a business that uses Callhaven</h2>
+    <p>When a business that uses Callhaven misses your call, you hear a short message offering a reply on WhatsApp. We only message you if you press 1. If you do, we handle:</p>
+    <ul><li>your phone number and the time of your call</li><li>the fact that you pressed 1, which is our record of your request</li><li>what you write in the chat, which usually includes your name, the problem, the area or address, and when you are free</li></ul>
+    <p>We use this to reply to you, to pass your request to the business you called, and to check that the replies are right: during a business&#39;s first month with us, a person at Callhaven reads its chats. That business decides what happens with your request and is the data controller. Callhaven acts on its behalf as a data processor. The messages are written by software. The business can step in and reply in person at any time, and you can ask to speak to a person.</p>
+    <p>To stop the messages, reply STOP at any time, or simply stop replying.</p>
+    <h2>If you are a Callhaven customer</h2>
+    <p>We keep your name, business name, phone number, email, billing details and the information you give us about your services and prices. We use it to provide the service, to send invoices and to contact you about your account. We sign a data processing agreement with every customer.</p>
+    <h2>Our legal grounds</h2>
+    <ul><li>Callers: your request, given by pressing 1, and the steps needed to answer it.</li><li>Customers: our contract with you, and our legal duties on invoicing and tax.</li><li>Server logs: our legitimate interest in keeping the website secure.</li></ul>
+    <h2>Who else handles the information</h2>
+    <p>We use these providers to run the service. Each handles only what it needs:</p>
+    <ul><li>Twilio, for receiving the forwarded call and the press of 1</li><li>Meta (WhatsApp Business Platform), for sending and receiving the WhatsApp messages</li><li>xAI, whose AI model writes the replies</li><li>[hosting provider], for running our servers and database</li></ul>
+    <p>Some of these providers are based in the United States. Where information leaves the European Economic Area, it is covered by [the EU–US Data Privacy Framework or the European Commission&#39;s standard contractual clauses, to be confirmed for each provider]. We do not sell personal information and we do not use it for advertising.</p>
+    <h2>How long we keep it</h2>
+    <ul><li>Chats and call records: [number] days after the chat ends, then deleted or made anonymous.</li><li>Customer account and billing records: for as long as you are a customer, then for the period Spanish tax law requires.</li></ul>
+    <h2>Your rights</h2>
+    <p>You can ask to see, correct or delete your information, to limit or object to how it is used, and to receive a copy of it. Write to callhaven.es@outlook.com and we will answer within one month. If your request is about a chat with a business, we will pass it to that business too. You can also complain to the Spanish data protection authority, the Agencia Española de Protección de Datos (aepd.es).</p>
+    <h2>Children</h2>
+    <p>Callhaven is a service for businesses and their customers. It is not aimed at children.</p>
+    <h2>Changes</h2>
+    <p>If we change this policy, we will post the new version here with a new date.</p>
+  </div></section>
+
+  <div class="wrap intro" id="legal-notice" style="padding-bottom:28px">
+    <p class="draft">Draft. Not yet reviewed by a lawyer. It describes the service as it will work at launch. Details in [square brackets] still need filling in.</p>
+    <h1 class="hd">Legal notice</h1></div>
+  <section class="blk band" style="padding-top:48px"><div class="wrap legal">
+    <h2>Site owner</h2>
+    <ul><li>Owner: [legal name of the person or company]</li><li>Tax number: [NIF/CIF]</li><li>Address: [registered address], Spain</li><li>Email: callhaven.es@outlook.com</li><li>Company registry details, if a company: [registry, volume, page, sheet]</li></ul>
+    <h2>Prices</h2>
+    <p>Prices on this site are shown per month and exclude IVA. The first month is free. There is no minimum term: the service renews monthly and you can cancel at any time by telling us. Turning off call forwarding stops the service straight away, but tell us too, so that we stop charging you.</p>
+    <h2>Content and trademarks</h2>
+    <p>The text and design of this site belong to [legal name of the person or company]. The font, Archivo, is used under the SIL Open Font License. WhatsApp is a trademark of Meta Platforms, Inc. Callhaven is not affiliated with or endorsed by Meta.</p>
+    <h2>Law that applies</h2>
+    <p>This site and the service are governed by Spanish law.</p>
+  </div></section>
+</section>
+</main>
+
+<footer><div class="wrap"><span class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420.7 96" aria-hidden="true" focusable="false"><svg x="0" y="0" width="96.0" height="96" viewBox="94 94 324 324"><path d="M348.15 173.03A124 124 0 1 0 348.15 338.97" fill="none" stroke="#2997FF" stroke-width="60" stroke-linecap="round"/><path d="M236 204H288A30 30 0 0 1 318 234V258A30 30 0 0 1 288 288H272L224 316L240 288H236A30 30 0 0 1 206 258V234A30 30 0 0 1 236 204Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/></svg><path transform="translate(119.0 70.8)" d="M23.72832 0.9504Q16.88544 0.9504 12.00672 -2.04336Q7.128 -5.03712 4.5144 -10.39104Q1.9008 -15.74496 1.9008 -22.8096Q1.9008 -29.87424 4.5144 -35.22816Q7.128 -40.58208 12.00672 -43.57584Q16.88544 -46.5696 23.72832 -46.5696Q31.61664 -46.5696 36.87552 -42.62544Q42.1344 -38.68128 44.25696 -31.9968L36.55872 -29.87424Q35.22816 -34.34112 32.02848 -36.85968Q28.8288 -39.37824 23.72832 -39.37824Q19.13472 -39.37824 16.0776 -37.31904Q13.02048 -35.25984 11.484 -31.537439999999997Q9.94752 -27.81504 9.91584 -22.8096Q9.91584 -17.80416 11.45232 -14.08176Q12.9888 -10.35936 16.06176 -8.30016Q19.13472 -6.24096 23.72832 -6.24096Q28.8288 -6.24096 32.02848 -8.775360000000001Q35.22816 -11.30976 36.55872 -15.74496L44.25696 -13.6224Q42.1344 -6.93792 36.87552 -2.99376Q31.61664 0.9504 23.72832 0.9504Z M60.0336 0.9504Q56.32704 0.9504 53.76096 -0.45935999999999994Q51.19488 -1.86912 49.88016 -4.21344Q48.565439999999995 -6.55776 48.565439999999995 -9.37728Q48.565439999999995 -11.84832 49.38911999999999 -13.82832Q50.212799999999994 -15.80832 51.923519999999996 -17.24976Q53.63424 -18.6912 56.35872 -19.60992Q58.417919999999995 -20.275199999999998 61.189919999999994 -20.81376Q63.96191999999999 -21.35232 67.20912 -21.81168Q70.45632 -22.27104 74.00448 -22.8096L71.28 -21.25728Q71.31168 -24.80544 69.696 -26.484479999999998Q68.08032 -28.16352 64.24704 -28.16352Q61.9344 -28.16352 59.780159999999995 -27.086399999999998Q57.625919999999994 -26.00928 56.770559999999996 -23.37984L49.800959999999996 -25.56576Q51.06816 -29.90592 54.63216 -32.53536Q58.19616 -35.1648 64.24704 -35.1648Q68.80896 -35.1648 72.27792 -33.67584Q75.74688 -32.18688 77.42591999999999 -28.79712Q78.34464 -26.99136 78.53472 -25.1064Q78.72479999999999 -23.22144 78.72479999999999 -21.00384V0.0H72.04032V-7.41312L73.14912 -6.20928Q70.83648 -2.50272 67.74768 -0.77616Q64.65888 0.9504 60.0336 0.9504ZM61.55423999999999 -5.13216Q64.152 -5.13216 65.98944 -6.050879999999999Q67.82687999999999 -6.9696 68.91984 -8.30016Q70.0128 -9.63072 70.39296 -10.80288Q70.99488 -12.260159999999999 71.07408 -14.14512Q71.15328 -16.03008 71.15328 -17.20224L73.4976 -16.50528Q70.04448 -15.96672 67.57343999999999 -15.55488Q65.10239999999999 -15.14304 63.32831999999999 -14.77872Q61.55423999999999 -14.4144 60.19199999999999 -13.97088Q58.861439999999995 -13.49568 57.942719999999994 -12.862079999999999Q57.024 -12.22848 56.53296 -11.4048Q56.04192 -10.58112 56.04192 -9.47232Q56.04192 -8.205119999999999 56.67551999999999 -7.23888Q57.30911999999999 -6.27264 58.5288 -5.7024Q59.74848 -5.13216 61.55423999999999 -5.13216Z M86.83487999999998 0.0V-46.5696H94.46976V0.0Z M103.84703999999998 0.0V-46.5696H111.48191999999999V0.0Z M143.89055999999997 0.0V-16.4736Q143.89055999999997 -18.08928 143.66879999999998 -20.053440000000002Q143.44704 -22.0176 142.63919999999996 -23.839199999999998Q141.83135999999996 -25.6608 140.23152 -26.83296Q138.63168 -28.00512 135.9072 -28.00512Q134.44991999999996 -28.00512 133.02432 -27.52992Q131.59872 -27.05472 130.44239999999996 -25.898400000000002Q129.28607999999997 -24.74208 128.58911999999998 -22.730400000000003Q127.89215999999998 -20.71872 127.89215999999998 -17.5824L123.36191999999997 -19.51488Q123.36191999999997 -23.88672 125.05679999999998 -27.43488Q126.75167999999998 -30.98304 130.04639999999998 -33.08976Q133.34112 -35.19648 138.15648 -35.19648Q141.95807999999997 -35.19648 144.42911999999995 -33.929280000000006Q146.90015999999997 -32.66208 148.35743999999997 -30.697920000000003Q149.81471999999997 -28.73376 150.51167999999996 -26.51616Q151.20863999999997 -24.29856 151.41456 -22.318559999999998Q151.62048 -20.33856 151.62048 -19.10304V0.0ZM120.16223999999998 0.0V-45.6192H126.97343999999998V-21.60576H127.89215999999998V0.0Z M168.66431999999998 0.9504Q164.95775999999998 0.9504 162.39167999999998 -0.45935999999999994Q159.82559999999998 -1.86912 158.51088 -4.21344Q157.19616 -6.55776 157.19616 -9.37728Q157.19616 -11.84832 158.01984 -13.82832Q158.84351999999998 -15.80832 160.55424 -17.24976Q162.26495999999997 -18.6912 164.98943999999997 -19.60992Q167.04863999999998 -20.275199999999998 169.82063999999997 -20.81376Q172.59264 -21.35232 175.83983999999998 -21.81168Q179.08704 -22.27104 182.6352 -22.8096L179.91072 -21.25728Q179.9424 -24.80544 178.32672 -26.484479999999998Q176.71104 -28.16352 172.87776 -28.16352Q170.56511999999998 -28.16352 168.41087999999996 -27.086399999999998Q166.25663999999998 -26.00928 165.40127999999999 -23.37984L158.43168 -25.56576Q159.69887999999997 -29.90592 163.26288 -32.53536Q166.82688 -35.1648 172.87776 -35.1648Q177.43967999999998 -35.1648 180.90864 -33.67584Q184.37759999999997 -32.18688 186.05664 -28.79712Q186.97536 -26.99136 187.16544 -25.1064Q187.35551999999998 -23.22144 187.35551999999998 -21.00384V0.0H180.67103999999998V-7.41312L181.77983999999998 -6.20928Q179.4672 -2.50272 176.3784 -0.77616Q173.28959999999998 0.9504 168.66431999999998 0.9504ZM170.18496 -5.13216Q172.78271999999998 -5.13216 174.62016 -6.050879999999999Q176.45759999999999 -6.9696 177.55056 -8.30016Q178.64352 -9.63072 179.02367999999998 -10.80288Q179.6256 -12.260159999999999 179.70479999999998 -14.14512Q179.784 -16.03008 179.784 -17.20224L182.12831999999997 -16.50528Q178.6752 -15.96672 176.20416 -15.55488Q173.73311999999999 -15.14304 171.95904 -14.77872Q170.18496 -14.4144 168.82271999999998 -13.97088Q167.49215999999998 -13.49568 166.57344 -12.862079999999999Q165.65472 -12.22848 165.16368 -11.4048Q164.67264 -10.58112 164.67264 -9.47232Q164.67264 -8.205119999999999 165.30624 -7.23888Q165.93983999999998 -6.27264 167.15952 -5.7024Q168.3792 -5.13216 170.18496 -5.13216Z M204.08255999999997 0.0 191.664 -34.2144H199.29888L207.91583999999997 -9.40896L216.50112 -34.2144H224.16768L211.74911999999998 0.0Z M244.66464 0.9504Q239.46911999999998 0.9504 235.5408 -1.29888Q231.61247999999998 -3.54816 229.41071999999997 -7.53984Q227.20896 -11.53152 227.20896 -16.72704Q227.20896 -22.3344 229.3632 -26.46864Q231.51744 -30.60288 235.35072 -32.88384Q239.184 -35.1648 244.22111999999998 -35.1648Q249.54335999999998 -35.1648 253.26576 -32.67792Q256.98816 -30.19104 258.79391999999996 -25.660800000000002Q260.59968 -21.13056 260.15616 -14.98464H252.58463999999998V-17.77248Q252.55295999999998 -23.34816 250.62048 -25.91424Q248.688 -28.48032 244.53791999999999 -28.48032Q239.84928 -28.48032 237.56831999999997 -25.5816Q235.28735999999998 -22.68288 235.28735999999998 -17.1072Q235.28735999999998 -11.91168 237.56831999999997 -9.06048Q239.84928 -6.20928 244.22111999999998 -6.20928Q247.04064 -6.20928 249.084 -7.46064Q251.12735999999998 -8.712 252.23615999999998 -11.088L259.77599999999995 -8.80704Q257.81183999999996 -4.18176 253.70927999999998 -1.6156799999999998Q249.60672 0.9504 244.66464 0.9504ZM232.87967999999998 -14.98464V-20.7504H256.41792V-14.98464Z M290.15712 0.0V-16.4736Q290.15712 -18.08928 289.93536 -20.053440000000002Q289.7136 -22.0176 288.90576 -23.839199999999998Q288.09792 -25.6608 286.49807999999996 -26.83296Q284.89824 -28.00512 282.17376 -28.00512Q280.71648 -28.00512 279.29088 -27.52992Q277.86528 -27.05472 276.70896 -25.898400000000002Q275.55264 -24.74208 274.85568 -22.730400000000003Q274.15872 -20.71872 274.15872 -17.5824L269.62848 -19.51488Q269.62848 -23.88672 271.32336 -27.43488Q273.01824 -30.98304 276.31296 -33.08976Q279.60768 -35.19648 284.42304 -35.19648Q288.22464 -35.19648 290.69568000000004 -33.929280000000006Q293.16672 -32.66208 294.624 -30.697920000000003Q296.08128 -28.73376 296.77824 -26.51616Q297.4752 -24.29856 297.68111999999996 -22.318559999999998Q297.88704 -20.33856 297.88704 -19.10304V0.0ZM266.4288 0.0V-34.2144H273.24V-23.6016H274.15872V0.0Z" fill="#FFFFFF"/></svg></span><nav aria-label="Legal"><a href="#privacy" data-go="legal" data-then="privacy">Privacy policy</a><a href="#legal-notice" data-go="legal" data-then="legal-notice">Legal notice</a></nav><span>© 2026 Callhaven, Marbella · WhatsApp is a trademark of Meta Platforms, Inc.</span></div></footer>
+
+<script>window.SITE = {"chats": {"da": [["note", "Ubesvaret opkald, 10:42"], ["out", "Hej! Vi missede desv\u00e6rre dit opkald til Costa Fontaneros. Hvad kan vi hj\u00e6lpe med?\nAutomatisk assistent \u00b7 svar STOP for ikke at f\u00e5 flere beskeder"], ["in", "Det drypper fra et r\u00f8r under min k\u00f8kkenvask, kun en smule. Jeg bor i Nueva Andaluc\u00eda."], ["out", "Det er jeg ked af at h\u00f8re. Jeg giver det videre til Mike. Hvad hedder du?"], ["in", "Mads. I dag efter kl. 14, hvis det er muligt."], ["out", "Tak, Mads. Jeg har alle oplysningerne og giver dem videre til Mike. Han kontakter dig snarest for at bekr\u00e6fte."]], "de": [["note", "Verpasster Anruf, 10:42"], ["out", "Hallo! Leider haben wir Ihren Anruf bei Costa Fontaneros verpasst. Wie k\u00f6nnen wir helfen?\nAutomatischer Assistent \u00b7 antworten Sie mit STOP, um keine Nachrichten mehr zu erhalten"], ["in", "Unter meiner K\u00fcchensp\u00fcle tropft ein Rohr, nur ein bisschen. Ich bin in Nueva Andaluc\u00eda."], ["out", "Das tut mir leid. Ich gebe das an Mike weiter. Wie hei\u00dfen Sie?"], ["in", "Jonas Weber. Heute nach 14 Uhr, wenn es geht."], ["out", "Danke, Herr Weber. Ich habe alle Angaben und gebe sie an Mike weiter. Er meldet sich in K\u00fcrze bei Ihnen zur Best\u00e4tigung."]], "en": [["note", "Missed call, 10:42"], ["out", "Hi! Sorry we missed your call to Costa Fontaneros. How can we help? You can reply in any language.\nAutomatic assistant \u00b7 reply STOP to stop messages"], ["in", "A pipe is leaking under my kitchen sink, just a drip. I\u0027m in Nueva Andaluc\u00eda."], ["out", "Sorry to hear that. I can pass this to Mike. What\u0027s your name?"], ["in", "James. Today after 2 if possible."], ["out", "Thanks James. I\u0027ve got all the details and will pass them to Mike. He\u0027ll contact you shortly to confirm."]], "es": [["note", "Llamada perdida, 10:42"], ["out", "\u00a1Hola! Hemos visto tu llamada perdida a Costa Fontaneros. \u00bfEn qu\u00e9 te podemos ayudar?\nAsistente autom\u00e1tico \u00b7 responde STOP para no recibir m\u00e1s mensajes"], ["in", "Me gotea una tuber\u00eda debajo del fregadero, solo un poco. Estoy en Nueva Andaluc\u00eda."], ["out", "Vaya, lo siento. Se lo paso a Mike. \u00bfC\u00f3mo te llamas?"], ["in", "Javier. Hoy a partir de las 2, si puede ser."], ["out", "Gracias, Javier. Ya tengo todos los datos y se los paso a Mike. Te contactar\u00e1 en breve para confirmar."]], "ru": [["note", "\u041f\u0440\u043e\u043f\u0443\u0449\u0435\u043d\u043d\u044b\u0439 \u0437\u0432\u043e\u043d\u043e\u043a, 10:42"], ["out", "\u0417\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439\u0442\u0435! \u041a \u0441\u043e\u0436\u0430\u043b\u0435\u043d\u0438\u044e, \u043c\u044b \u043f\u0440\u043e\u043f\u0443\u0441\u0442\u0438\u043b\u0438 \u0432\u0430\u0448 \u0437\u0432\u043e\u043d\u043e\u043a \u0432 Costa Fontaneros. \u0427\u0435\u043c \u043c\u043e\u0436\u0435\u043c \u043f\u043e\u043c\u043e\u0447\u044c?\n\u0410\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a \u00b7 \u043e\u0442\u0432\u0435\u0442\u044c\u0442\u0435 STOP, \u0447\u0442\u043e\u0431\u044b \u0431\u043e\u043b\u044c\u0448\u0435 \u043d\u0435 \u043f\u043e\u043b\u0443\u0447\u0430\u0442\u044c \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f"], ["in", "\u041f\u043e\u0434 \u043a\u0443\u0445\u043e\u043d\u043d\u043e\u0439 \u0440\u0430\u043a\u043e\u0432\u0438\u043d\u043e\u0439 \u043f\u043e\u0434\u0442\u0435\u043a\u0430\u0435\u0442 \u0442\u0440\u0443\u0431\u0430, \u0441\u043e\u0432\u0441\u0435\u043c \u0447\u0443\u0442\u044c-\u0447\u0443\u0442\u044c. \u042f \u0432 Nueva Andaluc\u00eda."], ["out", "\u0421\u043e\u0447\u0443\u0432\u0441\u0442\u0432\u0443\u044e. \u042f \u043f\u0435\u0440\u0435\u0434\u0430\u043c \u044d\u0442\u043e \u041c\u0430\u0439\u043a\u0443. \u041a\u0430\u043a \u0432\u0430\u0441 \u0437\u043e\u0432\u0443\u0442?"], ["in", "\u0414\u043c\u0438\u0442\u0440\u0438\u0439. \u0421\u0435\u0433\u043e\u0434\u043d\u044f \u043f\u043e\u0441\u043b\u0435 \u0434\u0432\u0443\u0445, \u0435\u0441\u043b\u0438 \u043c\u043e\u0436\u043d\u043e."], ["out", "\u0421\u043f\u0430\u0441\u0438\u0431\u043e, \u0414\u043c\u0438\u0442\u0440\u0438\u0439. \u0412\u0441\u0435 \u0434\u0430\u043d\u043d\u044b\u0435 \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u044b, \u043f\u0435\u0440\u0435\u0434\u0430\u043c \u0438\u0445 \u041c\u0430\u0439\u043a\u0443. \u041e\u043d \u0441\u043a\u043e\u0440\u043e \u0441\u0432\u044f\u0436\u0435\u0442\u0441\u044f \u0441 \u0432\u0430\u043c\u0438, \u0447\u0442\u043e\u0431\u044b \u0432\u0441\u0451 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044c."]]}, "firstLanguage": "en", "rates": [10, 5, 4, 3, 2], "speakers": {"in": "Customer", "out": "Assistant"}};</script>
+<script>
+// The example chats and the calculator's steps come from content.py, passed in by templates/index.html as window.SITE.
+(function(){
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const SITE=window.SITE;
+
+// The video. Blurred and silent behind the headline; sharp, with sound and controls, after "Watch the video".
+// It stays still for visitors who asked their device for less movement. There is no pause button on the page.
+const video=$('film'),hero=$('hero'),still=RM;
+function restFilm(){
+  if(!video)return;
+  hero.classList.remove('playing');video.controls=false;video.muted=true;video.loop=true;
+  if(still)video.pause();else video.play().catch(()=>{});
+}
+if(video){
+  $('playbtn').addEventListener('click',()=>{
+    hero.classList.add('playing');video.loop=false;video.muted=false;video.controls=true;video.currentTime=0;
+    video.play().catch(()=>{});video.focus();
+  });
+  video.addEventListener('ended',()=>{
+    if(!hero.classList.contains('playing'))return;
+    const had=document.activeElement===video;restFilm();
+    if(had)$('playbtn').focus({preventScroll:true});   // the controls are gone, so the keyboard would lose its place
+  });
+  restFilm();
+}
+
+// The tabs. Only one panel shows at a time. The legal pages are a fourth panel without a tab.
+const panels={watch:$('watch'),read:$('read'),pricing:$('pricing'),legal:$('legal')};
+const tabs={watch:$('t-watch'),read:$('t-read'),pricing:$('t-pricing')};
+const order=['watch','read','pricing'];
+function show(name,then,push){
+  const was=!panels[name].hidden;
+  for(const k in panels){
+    panels[k].hidden=k!==name;
+    if(tabs[k]){tabs[k].setAttribute('aria-selected',String(k===name));tabs[k].tabIndex=k===name?0:-1;}
+  }
+  if(name==='legal')tabs.watch.tabIndex=0;
+  if(name==='watch')restFilm();else if(video)video.pause();
+  if(name==='read'&&!was)play(cur);   // the chat only replays when the Read part opens, not on every press inside it
+  if(push!==false){try{history.replaceState(null,'','#'+(then||name));}catch(e){}}
+  const el=then&&$(then);
+  if(el)requestAnimationFrame(()=>el.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}));else scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',e=>{
+  if(el.tagName==='A'&&(e.ctrlKey||e.metaKey||e.shiftKey))return;   // let the browser open the link in a new tab or window
+  e.preventDefault();show(el.dataset.go,el.dataset.then);
+  // A tab keeps the focus. Any other button hands it to the part it opened, or the next Tab key would start from the top.
+  if(el.getAttribute('role')!=='tab'){const to=$(el.dataset.then)||panels[el.dataset.go];to.tabIndex=-1;to.focus({preventScroll:true});}
+  if('play' in el.dataset&&video)$('playbtn').click();   // "Watch the video" outside the first tab starts the video too
+}));
+order.forEach((k,i)=>tabs[k].addEventListener('keydown',e=>{
+  const step=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+  if(!step)return;
+  e.preventDefault();
+  const next=order[(i+step+order.length)%order.length];
+  show(next);tabs[next].focus();
+}));
+
+// The example chat in the phone. The bubbles arrive one after another.
+const chat=$('chat');let timers=[],cur=SITE.firstLanguage;
+function play(l){
+  cur=l;timers.forEach(clearTimeout);timers=[];chat.innerHTML='';
+  chat.lang=l;   // so a screen reader reads the chat in the right language
+  SITE.chats[l].forEach(([kind,text],i)=>{
+    const [main,small]=text.split(String.fromCharCode(10));   // a line break in content.py starts the small print
+    const b=document.createElement('div');b.className='bub '+kind;
+    if(SITE.speakers[kind]){const who=document.createElement('span');who.className='sr';who.lang='en';who.textContent=SITE.speakers[kind]+': ';b.appendChild(who);}
+    b.appendChild(document.createTextNode(main));
+    if(small){const s=document.createElement('small');s.textContent=small;b.appendChild(s);}
+    chat.appendChild(b);
+    if(RM)b.classList.add('on');else timers.push(setTimeout(()=>b.classList.add('on'),200+i*650));
+  });
+}
+document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.langs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));play(b.dataset.l);}));
+
+// The calculator. The same sum as monthly_loss() in content.py, which writes the number the page starts with.
+const sc=$('s-calls'),sj=$('s-job'),sr=$('s-rate');
+function fill(el){el.style.setProperty('--f',((el.value-el.min)/(el.max-el.min)*100)+'%');}
+function calc(){
+  const calls=+sc.value,job=+sj.value,oneIn=SITE.rates[+sr.value-1];
+  $('o-calls').textContent=calls;
+  $('o-job').textContent='€'+job.toLocaleString('en-GB');
+  sj.setAttribute('aria-valuetext','€'+job.toLocaleString('en-GB'));
+  $('o-rate').textContent='1 in '+oneIn;
+  sr.setAttribute('aria-valuetext','1 in '+oneIn);
+  const total=Math.round(calls*52/12/oneIn*job/10)*10;
+  $('o-total').textContent='€'+total.toLocaleString('en-GB');
+  [sc,sj,sr].forEach(fill);
+}
+[sc,sj,sr].forEach(el=>el.addEventListener('input',calc));calc();
+
+// Open the right panel when the address ends in #read, #pricing, #faq, #privacy and so on, also when it changes later.
+function fromAddress(){
+  const h=location.hash.slice(1);
+  if(!h)return;
+  if(['watch','read','pricing','legal'].includes(h))return show(h,null,false);
+  for(const k in panels)if(panels[k].querySelector('#'+CSS.escape(h)))return show(k,h,false);
+}
+fromAddress();addEventListener('hashchange',fromAddress);
+})();
+</script>
+</body>
+</html>
